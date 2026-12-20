@@ -238,7 +238,43 @@ def main() -> None:
     required_master = ["symbol", "isin", "industry", "basic_industry", "sector", "series"]
     missing_master = [column for column in required_master if column not in master.columns]
     if missing_master: raise ValueError(f"Master file missing columns: {missing_master}")
-    master_for_join = master[required_master + (["mcap"] if "mcap" in master.columns else [])].drop_duplicates("symbol").copy()
+    # Restrict the classification lookup to the cash-equity EQ series BEFORE
+    # de-duplicating symbols. NSE can publish the same symbol in EQ and BE/BZ;
+    # sorting the full master then dropping duplicates can otherwise retain BE
+    # and silently discard the valid EQ mapping.
+    master_for_join = master.copy()
+    master_for_join["symbol"] = master_for_join["symbol"].fillna("").astype(str).str.strip().str.upper()
+    master_for_join["series"] = master_for_join["series"].fillna("").astype(str).str.strip().str.upper()
+    master_for_join = master_for_join[
+        master_for_join["series"].eq("EQ") & master_for_join["symbol"].ne("")
+    ].copy()
+    if master_for_join.empty:
+        raise ValueError("Classified NSE master contains no EQ-series securities.")
+
+    # A symbol may have been reused across ISINs. Keep the most recently listed
+    # EQ security for the current-symbol lookup; historical symbol reuse still
+    # requires a time-aware security master to classify the old ticker period.
+    if "listing_date" in master_for_join.columns:
+        master_for_join["_listing_date_sort"] = pd.to_datetime(
+            master_for_join["listing_date"], errors="coerce"
+        )
+        master_for_join = master_for_join.sort_values(
+            ["symbol", "_listing_date_sort", "isin"], na_position="first"
+        )
+    else:
+        master_for_join = master_for_join.sort_values(["symbol", "isin"])
+
+    duplicate_eq_symbols = int(master_for_join["symbol"].duplicated(keep="last").sum())
+    if duplicate_eq_symbols:
+        print(
+            "Warning: multiple EQ ISIN records share a symbol; keeping the "
+            f"latest deterministic mapping for {duplicate_eq_symbols:,} duplicate rows."
+        )
+    master_for_join = master_for_join.drop_duplicates("symbol", keep="last")
+    join_columns = required_master + (["mcap"] if "mcap" in master_for_join.columns else [])
+    master_for_join = master_for_join[join_columns].copy()
+
+    prices["symbol"] = prices["symbol"].fillna("").astype(str).str.strip().str.upper()
     stock = prices.merge(master_for_join, on="symbol", how="left")
     stock["date"] = pd.to_datetime(stock["date"], errors="coerce").dt.normalize()
     stock["series"] = stock["series"].fillna("").astype(str).str.strip()
