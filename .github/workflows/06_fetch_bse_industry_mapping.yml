@@ -204,7 +204,26 @@ jobs:
             echo "NSE classification outputs are unchanged."
           else
             git commit -m "Update NSE universe classifications and coverage audit"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
+
+            # Retry benign pushes that race with EOD/NSE/intraday publishers.
+            for attempt in 1 2 3 4 5; do
+              echo "Publishing NSE classifications (attempt ${attempt}/5)"
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "Rebase conflict: refusing to overwrite concurrent main changes."
+                exit 1
+              fi
+
+              if git push origin HEAD:main; then
+                echo "NSE classifications were published successfully."
+                exit 0
+              fi
+
+              echo "Push raced with another main update; retrying."
+              sleep 3
+            done
+
+            echo "Could not publish NSE classifications after five safe retries."
+            exit 1
           fi
