@@ -33,12 +33,18 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+          # Non-cone patterns keep only the app, builder scripts, classified
+          # NSE master and the two intraday output paths. In particular, do
+          # NOT include data/processed/ as a directory: it contains ~2 GB of
+          # historical dashboard snapshots.
           sparse-checkout: |
-            requirements.txt
-            app
-            scripts
-            data/processed
-          sparse-checkout-cone-mode: true
+            /requirements.txt
+            /app/
+            /scripts/
+            /data/processed/nse_mainboard_master_bse_classified.parquet
+            /data/processed/intraday_sector_movers.parquet
+            /data/processed/intraday_top_stocks.parquet
+          sparse-checkout-cone-mode: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -56,12 +62,16 @@ jobs:
       - name: Fetch only required files from market-data branch
         run: |
           set -euo pipefail
-          git clone --filter=blob:none --depth 1 --sparse --single-branch --branch market-data \
+          git clone --filter=blob:none --depth 1 --no-checkout --single-branch --branch market-data \
             https://github.com/augmentalphawealth/Situational-Awareness.git \
             ../Situational-Awareness
-          # Cone mode includes all root-level files (including dashboard_data.parquet).
-          git -C ../Situational-Awareness sparse-checkout set intraday_audits
-          git -C ../Situational-Awareness checkout
+          # Select exact source paths before checkout. This avoids downloading
+          # unrelated large root-level Parquet files from the upstream repo.
+          git -C ../Situational-Awareness sparse-checkout init --no-cone
+          git -C ../Situational-Awareness sparse-checkout set --no-cone \
+            /dashboard_data.parquet \
+            /intraday_audits/
+          git -C ../Situational-Awareness checkout --detach
           test -s ../Situational-Awareness/dashboard_data.parquet
           test -d ../Situational-Awareness/intraday_audits
           echo "Source branch: market-data"
