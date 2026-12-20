@@ -50,6 +50,12 @@ def main() -> None:
         raise FileNotFoundError(f"Missing classified master file: {MASTER_FILE}")
 
     data = pd.read_parquet(MASTER_FILE).copy()
+    total_master_records = len(data)
+    if "series" not in data.columns:
+        data["series"] = ""
+    data["series"] = clean_series(data["series"]).str.upper()
+    out_of_scope_count = int((data["series"] != "EQ").sum())
+    data = data[data["series"].eq("EQ")].copy()
     for column in REQUIRED_COLUMNS:
         if column not in data.columns:
             data[column] = ""
@@ -82,7 +88,9 @@ def main() -> None:
 
     coverage_summary = pd.DataFrame(
         [
-            {"report_type": "coverage", "metric": "total_records", "value": total},
+            {"report_type": "coverage", "metric": "total_master_records_all_series", "value": total_master_records},
+            {"report_type": "coverage", "metric": "out_of_scope_non_eq_records", "value": out_of_scope_count},
+            {"report_type": "coverage", "metric": "total_eq_records", "value": total},
             {"report_type": "coverage", "metric": "complete_hierarchy_records", "value": complete_count},
             {"report_type": "coverage", "metric": "incomplete_hierarchy_records", "value": incomplete_count},
             {"report_type": "coverage", "metric": "complete_hierarchy_percent", "value": round(coverage_percent, 1)},
@@ -121,8 +129,10 @@ def main() -> None:
     review.to_csv(REVIEW_FILE, index=False)
 
     print("========== CLASSIFICATION AUDIT COMPLETE ==========")
-    print(f"Total master records: {total:,}")
-    print(f"Complete Sector/Industry/Basic Industry mappings: {complete_count:,} ({coverage_percent:.1f}%)")
+    print(f"Total master records (all series): {total_master_records:,}")
+    print(f"Out-of-scope non-EQ records: {out_of_scope_count:,}")
+    print(f"EQ securities in scope: {total:,}")
+    print(f"Complete EQ Sector/Industry/Basic Industry mappings: {complete_count:,} ({coverage_percent:.1f}%)")
     print(f"Incomplete/retryable records: {incomplete_count:,}")
     print(f"Summary CSV: {SUMMARY_FILE}")
     print(f"Review CSV: {REVIEW_FILE}")
