@@ -38,6 +38,7 @@ jobs:
             data/processed/nse_yahoo_still_unmapped.csv
             data/processed/nse_classification_summary.csv
             data/processed/nse_classification_review.csv
+            data/processed/classification_overrides.csv
           sparse-checkout-cone-mode: true
 
       - name: Set up Python
@@ -198,7 +199,8 @@ jobs:
             data/processed/nse_yahoo_industry_mapping.csv \
             data/processed/nse_yahoo_still_unmapped.csv \
             data/processed/nse_classification_summary.csv \
-            data/processed/nse_classification_review.csv
+            data/processed/nse_classification_review.csv \
+            data/processed/classification_overrides.csv
 
           if git diff --cached --quiet; then
             echo "NSE classification outputs are unchanged."
