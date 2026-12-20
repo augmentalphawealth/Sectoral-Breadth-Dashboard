@@ -104,6 +104,7 @@ def extract_hierarchy(metadata: dict) -> tuple[str, str, str]:
 def write_still_unmapped(master: pd.DataFrame) -> pd.DataFrame:
     incomplete = master[~complete_mask(master)].copy()
     incomplete = incomplete[text_series(incomplete["classification_status"]).isin(RETRYABLE_STATUSES | {"BSE_RETRY"})].copy()
+    incomplete = incomplete[text_series(incomplete["series"]).str.upper().eq("EQ")].copy()
     columns = [
         "symbol", "company_name", "series", "isin", "listing_date", "sector",
         "industry", "basic_industry", "classification_status", "classification_source",
@@ -136,7 +137,8 @@ def main() -> None:
 
     eligible_isins = set(report["isin"]) - {""}
     candidates = master[
-        master["isin"].isin(eligible_isins)
+        text_series(master["series"]).str.upper().eq("EQ")
+        & master["isin"].isin(eligible_isins)
         & ~complete_mask(master)
         & text_series(master["classification_status"]).isin(RETRYABLE_STATUSES)
     ].copy()
