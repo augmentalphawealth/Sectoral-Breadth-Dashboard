@@ -1,4 +1,6 @@
 # scripts/11_update_nse_universe.py
+# Classification handoff: successful universe updates trigger the ISIN-verified
+# classification pipeline; non-EQ series are excluded from EQ coverage/retry queues.
 # Daily NSE universe refresh only.
 # This script preserves valid existing classifications and adds newly detected
 # NSE EQ listings as PENDING. Dedicated BSE/Yahoo scripts classify them later.
