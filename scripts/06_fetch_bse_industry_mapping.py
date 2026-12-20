@@ -117,6 +117,9 @@ def apply_verified_overrides(frame: pd.DataFrame) -> pd.DataFrame:
             "evidence URL/note and review date. Invalid ISINs: "
             + ", ".join(invalid["isin"].head(10))
         )
+    invalid_urls = ~overrides["evidence_url"].str.lower().str.startswith(("https://", "http://"))
+    if invalid_urls.any():
+        raise ValueError("Every verified classification override must include an HTTP(S) evidence URL.")
     overrides["review_date_parsed"] = pd.to_datetime(overrides["review_date"], errors="coerce")
     if overrides["review_date_parsed"].isna().any():
         raise ValueError("Every verified classification override needs a valid YYYY-MM-DD review_date.")
