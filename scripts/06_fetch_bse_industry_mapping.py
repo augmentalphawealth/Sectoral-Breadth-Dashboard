@@ -16,6 +16,7 @@ PROCESSED = ROOT / "data" / "processed"
 INPUT_FILE = PROCESSED / "nse_mainboard_master.parquet"
 OUTPUT_FILE = PROCESSED / "nse_mainboard_master_bse_classified.parquet"
 MAPPING_FILE = PROCESSED / "nse_bse_industry_mapping.csv"
+OVERRIDES_FILE = PROCESSED / "classification_overrides.csv"
 DOWNLOAD_FOLDER = ROOT / "data" / "bse_downloads"
 DOWNLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
 
@@ -84,10 +85,63 @@ def complete_mapping_mask(frame: pd.DataFrame) -> pd.Series:
     return frame["sector"].ne("") & frame["industry"].ne("") & frame["basic_industry"].ne("")
 
 
+def apply_verified_overrides(frame: pd.DataFrame) -> pd.DataFrame:
+    """Apply only explicitly verified, evidence-backed ISIN overrides."""
+    data = frame.copy()
+    if not OVERRIDES_FILE.exists():
+        raise FileNotFoundError(f"Missing classification override template: {OVERRIDES_FILE}")
+    overrides = pd.read_csv(OVERRIDES_FILE, dtype=str).fillna("")
+    required = [
+        "isin", "symbol", "sector", "industry", "basic_industry",
+        "source", "evidence_url", "evidence_note", "review_date", "status",
+    ]
+    missing = [column for column in required if column not in overrides.columns]
+    if missing:
+        raise ValueError(f"Classification overrides missing columns: {missing}")
+    for column in required:
+        overrides[column] = text_series(overrides[column])
+    overrides = overrides[overrides["isin"].ne("")].copy()
+    if overrides["isin"].duplicated().any():
+        duplicates = overrides.loc[overrides["isin"].duplicated(False), "isin"].tolist()
+        raise ValueError(f"Duplicate ISINs in classification overrides: {duplicates[:10]}")
+    if overrides.empty:
+        print("No verified manual classification overrides supplied.")
+        return data
+    invalid = overrides[
+        ~overrides["status"].str.upper().eq("VERIFIED")
+        | overrides[["sector", "industry", "basic_industry", "source", "evidence_url", "evidence_note", "review_date"]].eq("").any(axis=1)
+    ]
+    if not invalid.empty:
+        raise ValueError(
+            "Overrides must be VERIFIED and include all hierarchy fields, source, "
+            "evidence URL/note and review date. Invalid ISINs: "
+            + ", ".join(invalid["isin"].head(10))
+        )
+    overrides["review_date_parsed"] = pd.to_datetime(overrides["review_date"], errors="coerce")
+    if overrides["review_date_parsed"].isna().any():
+        raise ValueError("Every verified classification override needs a valid YYYY-MM-DD review_date.")
+    isin_to_index = pd.Series(data.index, index=data["isin"]).to_dict()
+    unmatched = sorted(set(overrides["isin"]) - set(isin_to_index))
+    if unmatched:
+        raise ValueError(f"Override ISINs not present in current NSE master: {unmatched[:10]}")
+    for _, item in overrides.iterrows():
+        idx = isin_to_index[item["isin"]]
+        if clean(data.at[idx, "series"]).upper() != "EQ":
+            raise ValueError(f"Override {item['isin']} is not an EQ-series security.")
+        for column in ["sector", "industry", "basic_industry"]:
+            data.at[idx, column] = item[column]
+        data.at[idx, "classification_status"] = "CLASSIFIED"
+        data.at[idx, "classification_source"] = f"Verified override: {item['source']}"
+        data.at[idx, "classification_failure_reason"] = ""
+    print(f"Applied verified ISIN overrides: {len(overrides):,}")
+    return data
+
+
 def eligible_mask(frame: pd.DataFrame) -> pd.Series:
     status = text_series(frame["classification_status"])
     has_identity = frame["symbol"].ne("") & frame["isin"].ne("")
-    return has_identity & ~complete_mapping_mask(frame) & status.isin(RETRYABLE_STATUSES)
+    is_eq = text_series(frame["series"]).str.upper().eq("EQ")
+    return is_eq & has_identity & ~complete_mapping_mask(frame) & status.isin(RETRYABLE_STATUSES)
 
 
 def extract_classification(meta: dict) -> tuple[str, str, str]:
@@ -127,6 +181,8 @@ def main() -> None:
     print("========== BSE PRIMARY CLASSIFICATION START ==========")
     master = load_master()
     mapping = load_mapping()
+    master.loc[text_series(master["series"]).str.upper().ne("EQ"), "classification_status"] = "OUT_OF_SCOPE_SERIES"
+    master = apply_verified_overrides(master)
 
     pending = master.loc[eligible_mask(master)].copy()
     pending = pending.sort_values(["bse_attempt_count", "symbol", "isin"]).head(BATCH_SIZE)
