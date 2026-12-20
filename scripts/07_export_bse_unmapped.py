@@ -65,7 +65,8 @@ def main() -> None:
         & master["basic_industry"].ne("")
     )
     retryable = master["classification_status"].isin(RETRYABLE_STATUSES)
-    unmapped = master[~hierarchy_complete & retryable].copy()
+    is_eq = master["series"].str.upper().eq("EQ")
+    unmapped = master[~hierarchy_complete & retryable & is_eq].copy()
 
     # Avoid blank identity records: they cannot safely be resolved by BSE/Yahoo.
     unmapped = unmapped[(unmapped["symbol"] != "") & (unmapped["isin"] != "")].copy()
