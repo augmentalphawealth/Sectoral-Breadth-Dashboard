@@ -65,16 +65,27 @@ jobs:
           git clone --filter=blob:none --depth 1 --no-checkout --single-branch --branch market-data \
             https://github.com/augmentalphawealth/Situational-Awareness.git \
             ../Situational-Awareness
-          # Select exact source paths before checkout. This avoids downloading
-          # unrelated large root-level Parquet files from the upstream repo.
+          # The builder only uses today's intraday_run_*.json. Resolve that
+          # exact path from the source Git tree and avoid checking out thousands
+          # of historical audit records on every 30-minute run.
+          today_key="$(TZ=Asia/Kolkata date +%Y%m%d)"
+          latest_audit="$(git -C ../Situational-Awareness ls-tree -r --name-only HEAD intraday_audits/ \
+            | grep -E "^intraday_audits/intraday_run_${today_key}_[0-9]{6}\\.json$" \
+            | sort | tail -n 1 || true)"
+
           git -C ../Situational-Awareness sparse-checkout init --no-cone
-          git -C ../Situational-Awareness sparse-checkout set --no-cone \
-            /dashboard_data.parquet \
-            /intraday_audits/
+          if [ -n "$latest_audit" ]; then
+            git -C ../Situational-Awareness sparse-checkout set --no-cone \
+              /dashboard_data.parquet "/$latest_audit"
+          else
+            git -C ../Situational-Awareness sparse-checkout set --no-cone \
+              /dashboard_data.parquet
+          fi
           git -C ../Situational-Awareness checkout --detach
+          mkdir -p ../Situational-Awareness/intraday_audits
           test -s ../Situational-Awareness/dashboard_data.parquet
-          test -d ../Situational-Awareness/intraday_audits
           echo "Source branch: market-data"
+          echo "Today's source audit: ${latest_audit:-none}"
           git -C ../Situational-Awareness log -1 --format="Source commit: %h %cI %s"
 
       - name: Validate Python syntax
