@@ -92,6 +92,7 @@ def load_mapping() -> pd.DataFrame:
 def write_final_unmapped(master: pd.DataFrame) -> pd.DataFrame:
     unresolved = master[~complete_hierarchy(master)].copy()
     unresolved = unresolved[text_series(unresolved["classification_status"]).isin(RETRYABLE_STATUSES | {"YAHOO_RETRY"})].copy()
+    unresolved = unresolved[text_series(unresolved["series"]).str.upper().eq("EQ")].copy()
     columns = [
         "symbol", "company_name", "series", "isin", "listing_date", "sector",
         "industry", "basic_industry", "classification_status", "classification_source",
@@ -119,7 +120,8 @@ def main() -> None:
     bse_isins = set(text_series(bse_unmapped["isin"])) - {""}
 
     candidates = master[
-        master["isin"].isin(bse_isins)
+        text_series(master["series"]).str.upper().eq("EQ")
+        & master["isin"].isin(bse_isins)
         & ~complete_hierarchy(master)
         & text_series(master["classification_status"]).isin(RETRYABLE_STATUSES)
         & master["symbol"].ne("")
