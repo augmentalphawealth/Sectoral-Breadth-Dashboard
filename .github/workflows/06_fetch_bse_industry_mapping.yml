@@ -1,0 +1,210 @@
+name: 06 Fetch BSE Industry Mapping
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["11 Update NSE Universe"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nse-universe-classification-pipeline
+  cancel-in-progress: false
+
+jobs:
+  fetch-bse-classifications:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: |
+            requirements.txt
+            scripts
+            data/processed/nse_mainboard_master.parquet
+            data/processed/nse_mainboard_master_bse_classified.parquet
+            data/processed/nse_bse_industry_mapping.csv
+            data/processed/nse_bse_unmapped.csv
+            data/processed/nse_bse_still_unmapped.csv
+            data/processed/nse_yahoo_industry_mapping.csv
+            data/processed/nse_yahoo_still_unmapped.csv
+            data/processed/nse_classification_summary.csv
+            data/processed/nse_classification_review.csv
+          sparse-checkout-cone-mode: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate classification pipeline syntax
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            scripts/06_fetch_bse_industry_mapping.py \
+            scripts/07_export_bse_unmapped.py \
+            scripts/08_resolve_bse_unmapped.py \
+            scripts/09_resolve_yahoo_unmapped.py \
+            scripts/10_export_classification_audit.py
+
+      - name: Run primary BSE classification batch
+        run: |
+          set -euo pipefail
+          python -u scripts/06_fetch_bse_industry_mapping.py
+
+      - name: Validate primary BSE classification
+        run: |
+          set -euo pipefail
+          test -s data/processed/nse_mainboard_master_bse_classified.parquet
+          test -f data/processed/nse_bse_industry_mapping.csv
+          python - <<'PY'
+          import pandas as pd
+          master = pd.read_parquet("data/processed/nse_mainboard_master_bse_classified.parquet")
+          required = ["symbol", "isin", "sector", "industry", "basic_industry", "classification_status"]
+          missing = [column for column in required if column not in master.columns]
+          if missing or master.empty:
+              raise ValueError(f"Invalid classified master; missing={missing}, rows={len(master)}")
+          print(f"Primary BSE mapping pass: {len(master):,} securities")
+          PY
+
+      - name: Export BSE unresolved records
+        run: |
+          set -euo pipefail
+          python -u scripts/07_export_bse_unmapped.py
+
+      - name: Validate BSE exception report
+        run: |
+          set -euo pipefail
+          test -f data/processed/nse_bse_unmapped.csv
+          python - <<'PY'
+          import pandas as pd
+          report = pd.read_csv("data/processed/nse_bse_unmapped.csv", dtype=str).fillna("")
+          required = ["symbol", "isin", "classification_status"]
+          missing = [column for column in required if column not in report.columns]
+          if missing:
+              raise ValueError(f"BSE exception report missing columns: {missing}")
+          if not report.empty and report["isin"].str.strip().eq("").any():
+              raise ValueError("BSE exception report contains blank ISIN values")
+          print(f"BSE unresolved records: {len(report):,}")
+          PY
+
+      - name: Run BSE fallback classification batch
+        run: |
+          set -euo pipefail
+          python -u scripts/08_resolve_bse_unmapped.py
+
+      - name: Validate BSE fallback results
+        run: |
+          set -euo pipefail
+          test -s data/processed/nse_mainboard_master_bse_classified.parquet
+          test -f data/processed/nse_bse_industry_mapping.csv
+          test -f data/processed/nse_bse_still_unmapped.csv
+          python - <<'PY'
+          import pandas as pd
+          master = pd.read_parquet("data/processed/nse_mainboard_master_bse_classified.parquet")
+          unresolved = pd.read_csv("data/processed/nse_bse_still_unmapped.csv", dtype=str).fillna("")
+          required = ["symbol", "isin", "sector", "industry", "basic_industry", "classification_status"]
+          missing = [column for column in required if column not in master.columns]
+          if missing or master.empty:
+              raise ValueError(f"Invalid classified master; missing={missing}, rows={len(master)}")
+          if not unresolved.empty:
+              report_required = ["symbol", "isin", "classification_status"]
+              report_missing = [column for column in report_required if column not in unresolved.columns]
+              if report_missing:
+                  raise ValueError(f"BSE unresolved report missing columns: {report_missing}")
+          print(f"BSE fallback pass: {len(master):,} securities; still unresolved: {len(unresolved):,}")
+          PY
+
+      - name: Run Yahoo classification fallback
+        run: |
+          set -euo pipefail
+          python -u scripts/09_resolve_yahoo_unmapped.py
+
+      - name: Validate Yahoo fallback results
+        run: |
+          set -euo pipefail
+          test -s data/processed/nse_mainboard_master_bse_classified.parquet
+          test -f data/processed/nse_yahoo_industry_mapping.csv
+          test -f data/processed/nse_yahoo_still_unmapped.csv
+          python - <<'PY'
+          import pandas as pd
+          master = pd.read_parquet("data/processed/nse_mainboard_master_bse_classified.parquet")
+          unresolved = pd.read_csv("data/processed/nse_yahoo_still_unmapped.csv", dtype=str).fillna("")
+          required = ["symbol", "isin", "sector", "industry", "basic_industry", "classification_status", "yahoo_ticker", "yahoo_attempt_count"]
+          missing = [column for column in required if column not in master.columns]
+          if missing or master.empty:
+              raise ValueError(f"Invalid classified master; missing={missing}, rows={len(master)}")
+          if not unresolved.empty:
+              report_required = ["symbol", "isin", "classification_status"]
+              report_missing = [column for column in report_required if column not in unresolved.columns]
+              if report_missing:
+                  raise ValueError(f"Yahoo unresolved report missing columns: {report_missing}")
+          print(f"Yahoo fallback pass: {len(master):,} securities; still unresolved: {len(unresolved):,}")
+          PY
+
+      - name: Export final classification coverage audit
+        run: |
+          set -euo pipefail
+          python -u scripts/10_export_classification_audit.py
+
+      - name: Validate final classification audit
+        run: |
+          set -euo pipefail
+          test -s data/processed/nse_classification_summary.csv
+          test -f data/processed/nse_classification_review.csv
+          python - <<'PY'
+          import pandas as pd
+          summary = pd.read_csv("data/processed/nse_classification_summary.csv", dtype=str).fillna("")
+          review = pd.read_csv("data/processed/nse_classification_review.csv", dtype=str).fillna("")
+          required_summary = ["generated_at_utc", "report_type"]
+          missing = [column for column in required_summary if column not in summary.columns]
+          if missing:
+              raise ValueError(f"Classification summary missing columns: {missing}")
+          if not review.empty:
+              required_review = ["symbol", "isin", "classification_status"]
+              review_missing = [column for column in required_review if column not in review.columns]
+              if review_missing:
+                  raise ValueError(f"Classification review missing columns: {review_missing}")
+          print(f"Classification audit passed: {len(summary):,} summary rows; {len(review):,} review rows")
+          PY
+
+      - name: Commit completed NSE classification pipeline
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add \
+            data/processed/nse_mainboard_master_bse_classified.parquet \
+            data/processed/nse_bse_industry_mapping.csv \
+            data/processed/nse_bse_unmapped.csv \
+            data/processed/nse_bse_still_unmapped.csv \
+            data/processed/nse_yahoo_industry_mapping.csv \
+            data/processed/nse_yahoo_still_unmapped.csv \
+            data/processed/nse_classification_summary.csv \
+            data/processed/nse_classification_review.csv
+
+          if git diff --cached --quiet; then
+            echo "NSE classification outputs are unchanged."
+          else
+            git commit -m "Update NSE universe classifications and coverage audit"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi

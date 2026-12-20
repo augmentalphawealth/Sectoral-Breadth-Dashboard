@@ -1,0 +1,16 @@
+symbol,company_name,series,isin,listing_date,sector,industry,basic_industry,classification_status,classification_source,classification_failure_reason,bse_attempt_count,bse_last_attempt_utc,bse_code,fallback_bse_attempted,yahoo_attempted,report_generated_at_utc
+ARHAM,Arham Technologies Limited,EQ,INE0L2Y01011,2026-10-30,,,,BSE_RETRY,,No BSE code found for ISIN,1,2026-12-20T07:12:04Z,,,,2026-12-20T07:13:57Z
+ESFL,Essen Speciality Films Limited,EQ,INE0ITO01014,2026-11-13,,,,BSE_RETRY,,No BSE code found for ISIN,1,2026-12-20T07:12:04Z,,,,2026-12-20T07:13:57Z
+PARIN,Parin Enterprises Limited,EQ,INE00U801010,2026-09-25,,,,BSE_RETRY,,No BSE code found for ISIN,1,2026-12-20T07:12:04Z,,,,2026-12-20T07:13:57Z
+SPECTSTM,Spectrum Talent Management Limited,EQ,INE0OL001018,2026-12-01,,,,BSE_RETRY,,No BSE code found for ISIN,1,2026-12-20T07:12:04Z,,,,2026-12-20T07:13:57Z
+TMCINDIA,TMC Transformers (India) Limited,EQ,INE1EKW01013,2026-12-11,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+TONBO,Tonbo Imaging India Limited,EQ,INE0LDG01026,2026-10-23,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+TRAVELPLUS,Travelstack Tech Limited,EQ,INE077301021,2026-12-11,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+TRIVENIPT,Triveni Power Transmission Limited,EQ,INE2WKE01011,2026-10-12,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+VARMORA,Varmora Granito Limited,EQ,INE0M5301040,2026-09-29,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+VEEFIN,Veefin Solutions Limited,EQ,INE0Q0M01015,2026-11-11,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+VEEGALAND,Veegaland Developers Limited,EQ,INE1JTV01015,2026-09-18,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+VERITASFIN,Veritas Finance Limited,EQ,INE448U01011,2026-12-16,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+VGL,VARVEE GLOBAL LIMITED,EQ,INE273D01035,2006-11-21,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+VNL,Vishal Nirmiti Limited,EQ,INE1O5L01025,2026-10-08,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z
+ZETWERK,Zetwerk Manufacturing Businesses Limited,EQ,INE09PO01019,2026-10-23,,,,PENDING,,New NSE listing awaiting classification,0,,,,,2026-12-20T07:13:57Z

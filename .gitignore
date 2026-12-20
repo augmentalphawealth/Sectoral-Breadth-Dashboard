@@ -1,0 +1,18 @@
+# Local environment and Python cache
+.env
+.streamlit/secrets.toml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Temporary EOD source and calculation intermediates.
+# These are built in GitHub Actions and are not read by Streamlit.
+data/processed/prices.parquet
+data/processed/stock_daily_features.parquet
+data/processed/basic_industry_daily_features.parquet
+data/processed/industry_daily_features.parquet
+data/processed/sector_daily_features.parquet
+data/processed/*.tmp
+
+# BSE lookup/download cache is rebuilt by the classification workflow.
+data/bse_downloads/

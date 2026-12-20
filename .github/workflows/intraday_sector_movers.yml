@@ -1,0 +1,104 @@
+name: intraday-sector-movers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/14_build_intraday_sector_panel.py"
+      - "app/dashboard.py"
+      - ".github/workflows/intraday_sector_movers.yml"
+  schedule:
+    # 9:30 AM to 3:30 PM IST (UTC+5:30), Monday to Friday.
+    - cron: "0,30 4-9 * * 1-5"
+    - cron: "0 10 * * 1-5"
+    # Final catch-up at 4:00 PM IST for the source's last published intraday audit.
+    - cron: "30 10 * * 1-5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sectoral-breadth-intraday
+  cancel-in-progress: true
+
+jobs:
+  build-intraday-sector-panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Sectoral Breadth Dashboard
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: |
+            requirements.txt
+            app
+            scripts
+            data/processed
+          sparse-checkout-cone-mode: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install minimal intraday dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install "pandas>=2.2.2" "pyarrow>=17.0.0"
+
+      - name: Fetch only required files from market-data branch
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --depth 1 --sparse --single-branch --branch market-data \
+            https://github.com/augmentalphawealth/Situational-Awareness.git \
+            ../Situational-Awareness
+          # Cone mode includes all root-level files (including dashboard_data.parquet).
+          git -C ../Situational-Awareness sparse-checkout set intraday_audits
+          git -C ../Situational-Awareness checkout
+          test -s ../Situational-Awareness/dashboard_data.parquet
+          test -d ../Situational-Awareness/intraday_audits
+          echo "Source branch: market-data"
+          git -C ../Situational-Awareness log -1 --format="Source commit: %h %cI %s"
+
+      - name: Validate Python syntax
+        run: |
+          set -euo pipefail
+          python -m py_compile app/dashboard.py scripts/14_build_intraday_sector_panel.py
+
+      - name: Build intraday sector panel from validated current-session data
+        run: |
+          set -euo pipefail
+          python -u scripts/14_build_intraday_sector_panel.py
+
+      - name: Commit and push intraday outputs safely
+        run: |
+          set -euo pipefail
+
+          if [ ! -s data/processed/intraday_sector_movers.parquet ] || \
+             [ ! -s data/processed/intraday_top_stocks.parquet ]; then
+            echo "No valid current-session intraday output was produced. Existing dashboard data is unchanged."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            data/processed/intraday_sector_movers.parquet \
+            data/processed/intraday_top_stocks.parquet
+
+          if git diff --cached --quiet; then
+            echo "Intraday outputs are unchanged; no commit is required."
+            exit 0
+          fi
+
+          git commit -m "Update intraday sector breadth"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
