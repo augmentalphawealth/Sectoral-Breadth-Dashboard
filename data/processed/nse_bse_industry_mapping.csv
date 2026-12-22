@@ -1455,6 +1455,7 @@ INE348L01012,MASFIN,MAS Financial Services Limited,EQ,540749,Financial Services,
 INE885F01015,MASKINVEST,Mask Investments Limited,EQ,,,,,,,BSE_RETRY,,ISIN: IndexError: tuple index out of range | SYMBOL: IndexError: tuple index out of range | COMPANY_NAME: IndexError: tuple index out of range,2026-09-11T12:57:32Z,5
 INE759A01021,MASTEK,Mastek Limited,EQ,523704,Information Technology,Computers - Software & Consulting,Information Technology,IT - Software,Computers - Software & Consulting,CLASSIFIED,,,,0
 INE677D01037,MASTERTR,Master Trust Limited,EQ,511768,Financial Services,Stockbroking & Allied,Financial Services,Capital Markets,Stockbroking & Allied,CLASSIFIED,,,,0
+INE1DHT01017,MATANGI,Matangi Rubber Limited,EQ,545038,Consumer Discretionary,Tyres & Rubber Products,Automobile and Auto Components,Auto Components,Tyres & Rubber Products,CLASSIFIED,BSE equityMetaInfo,,2026-12-22T19:35:39Z,1
 INE866R01028,MATRIMONY,Matrimony.Com Limited,EQ,540704,Consumer Discretionary,Internet & Catalogue Retail,Consumer Services,Retailing,Internet & Catalogue Retail,CLASSIFIED,,,,0
 INE636A01039,MAWANASUG,Mawana Sugars Limited,EQ,523371,Fast Moving Consumer Goods,Sugar,Fast Moving Consumer Goods,Agricultural Food & other Products,Sugar,CLASSIFIED,,,,0
 INE03EI01018,MAXESTATES,Max Estates Limited,EQ,544008,Consumer Discretionary,"Residential, Commercial Projects",Realty,Realty,"Residential, Commercial Projects",CLASSIFIED,,,,0
