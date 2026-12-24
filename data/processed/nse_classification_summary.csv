@@ -1,11 +1,11 @@
 generated_at_utc,report_type,classification_status,classification_source,stock_count,metric,value
-2026-12-23T19:16:38Z,coverage,,,,complete_hierarchy_percent,94.9
-2026-12-23T19:16:38Z,coverage,,,,complete_hierarchy_records,2453.0
-2026-12-23T19:16:38Z,coverage,,,,incomplete_hierarchy_records,133.0
-2026-12-23T19:16:38Z,coverage,,,,out_of_scope_non_eq_records,84.0
-2026-12-23T19:16:38Z,coverage,,,,total_eq_records,2586.0
-2026-12-23T19:16:38Z,coverage,,,,total_master_records_all_series,2670.0
-2026-12-23T19:16:38Z,status_source,CLASSIFIED,BSE equityMetaInfo,2452,,
-2026-12-23T19:16:38Z,status_source,OUT_OF_SCOPE_SERIES,BSE equityMetaInfo,1,,
-2026-12-23T19:16:38Z,status_source,OUT_OF_SCOPE_SERIES,Yahoo Finance profile (hierarchy incomplete),2,,
-2026-12-23T19:16:38Z,status_source,YAHOO_RETRY,Yahoo Finance profile (hierarchy incomplete),131,,
+2026-12-24T19:10:15Z,coverage,,,,complete_hierarchy_percent,94.9
+2026-12-24T19:10:15Z,coverage,,,,complete_hierarchy_records,2458.0
+2026-12-24T19:10:15Z,coverage,,,,incomplete_hierarchy_records,133.0
+2026-12-24T19:10:15Z,coverage,,,,out_of_scope_non_eq_records,83.0
+2026-12-24T19:10:15Z,coverage,,,,total_eq_records,2591.0
+2026-12-24T19:10:15Z,coverage,,,,total_master_records_all_series,2674.0
+2026-12-24T19:10:15Z,status_source,CLASSIFIED,BSE equityMetaInfo,2456,,
+2026-12-24T19:10:15Z,status_source,OUT_OF_SCOPE_SERIES,BSE equityMetaInfo,2,,
+2026-12-24T19:10:15Z,status_source,OUT_OF_SCOPE_SERIES,Yahoo Finance profile (hierarchy incomplete),2,,
+2026-12-24T19:10:15Z,status_source,YAHOO_RETRY,Yahoo Finance profile (hierarchy incomplete),131,,

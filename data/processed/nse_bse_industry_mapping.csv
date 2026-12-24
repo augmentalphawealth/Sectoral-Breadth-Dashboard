@@ -174,6 +174,7 @@ INE126J01016,APOLLOPIPE,Apollo Pipes Limited,EQ,531761,Industrials,Plastic Produ
 INE438A01022,APOLLOTYRE,Apollo Tyres Limited,EQ,500877,Consumer Discretionary,Tyres & Rubber Products,Automobile and Auto Components,Auto Components,Tyres & Rubber Products,CLASSIFIED,,,,0
 INE451F01024,APOLSINHOT,Apollo Sindoori Hotels Limited,EQ,,,,,,,BSE_RETRY,,ISIN: IndexError: tuple index out of range | SYMBOL: IndexError: tuple index out of range | COMPANY_NAME: IndexError: tuple index out of range,2026-09-07T12:56:51Z,1
 INE217S01014,APOORVA,Apoorva Leasing Finance and Investment Company Limited,EQ,539545,Financial Services,Other Financial Services,Financial Services,Finance,Other Financial Services,CLASSIFIED,,,,0
+INE1HT701013,APPLCONTNR,APPL Containers Limited,EQ,545080,Industrials,Industrial Products,Capital Goods,Industrial Manufacturing,Industrial Products,CLASSIFIED,BSE equityMetaInfo,,2026-12-24T19:10:07Z,1
 INE266F01018,APTECHT,Aptech Limited,BE,532475,Consumer Discretionary,Education,Consumer Services,Other Consumer Services,Education,CLASSIFIED,,,,0
 INE852O01025,APTUS,Aptus Value Housing Finance India Limited,EQ,543335,Financial Services,Housing Finance Company,Financial Services,Finance,Housing Finance Company,CLASSIFIED,,,,0
 INE416A01051,AQYLON,Aqylon Nexus Limited,EQ,530943,Consumer Discretionary,TV Broadcasting & Software Production,"Media, Entertainment & Publication",Entertainment,TV Broadcasting & Software Production,CLASSIFIED,,,,0
@@ -447,6 +448,7 @@ INE475E01026,CAPLIPOINT,Caplin Point Laboratories Limited,EQ,524742,Healthcare,P
 INE707C01018,CAPTRUST,Capital Trust Limited,BE,511505,Financial Services,Non Banking Financial Company (NBFC),Financial Services,Finance,Non Banking Financial Company (NBFC),CLASSIFIED,,,,0
 INE120A01034,CARBORUNIV,Carborundum Universal Limited,EQ,513375,Industrials,Abrasives & Bearings,Capital Goods,Industrial Products,Abrasives & Bearings,CLASSIFIED,,,,0
 INE752H01013,CARERATING,CARE Ratings Limited,EQ,534804,Financial Services,Ratings,Financial Services,Capital Markets,Ratings,CLASSIFIED,,,,0
+INE2PJK01022,CARLINDIA,Carlsberg India Limited,EQ,545083,Fast Moving Consumer Goods,Breweries & Distilleries,Fast Moving Consumer Goods,Beverages,Breweries & Distilleries,CLASSIFIED,BSE equityMetaInfo,,2026-12-24T19:10:07Z,1
 INE0V7W01012,CARRARO,Carraro India Limited,EQ,544320,Consumer Discretionary,Auto Components & Equipments,Automobile and Auto Components,Auto Components,Auto Components & Equipments,CLASSIFIED,,,,0
 INE290S01011,CARTRADE,Cartrade Tech Limited,EQ,543333,Consumer Discretionary,E-Retail/ E-Commerce,Consumer Services,Retailing,E-Retail/ E-Commerce,CLASSIFIED,,,,0
 INE482D01024,CARYSIL,CARYSIL LIMITED,EQ,524091,Consumer Discretionary,Household Appliances,Consumer Durables,Consumer Durables,Household Appliances,CLASSIFIED,,,,0
@@ -1010,6 +1012,7 @@ INE0J5401028,HONASA,Honasa Consumer Limited,EQ,544014,Fast Moving Consumer Goods
 INE671A01010,HONAUT,Honeywell Automation India Limited,EQ,517174,Industrials,Industrial Products,Capital Goods,Industrial Manufacturing,Industrial Products,CLASSIFIED,,,,0
 INE634A01018,HONDAPOWER,Honda India Power Products Limited,EQ,522064,Industrials,Industrial Products,Capital Goods,Industrial Manufacturing,Industrial Products,CLASSIFIED,,,,0
 INE685T01010,HORIZONIND,Horizon Industrial Parks Limited,EQ,544880,Consumer Discretionary,"Residential, Commercial Projects",Realty,Realty,"Residential, Commercial Projects",CLASSIFIED,BSE equityMetaInfo,,2026-12-20T07:12:04Z,1
+INE2HMM01011,HOTELPOLO,Hotel Polo Towers Limited,EQ,545079,Consumer Discretionary,Hotels & Resorts,Consumer Services,Leisure Services,Hotels & Resorts,CLASSIFIED,BSE equityMetaInfo,,2026-12-24T19:10:07Z,1
 INE0GSL01024,HPAL,HP Adhesives Limited,EQ,543433,Commodities,Specialty Chemicals,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,CLASSIFIED,,,,0
 INE05X901010,HPIL,Hindprakash Industries Limited,EQ,543645,Commodities,Dyes And Pigments,Chemicals,Chemicals & Petrochemicals,Dyes And Pigments,CLASSIFIED,,,,0
 INE495S01016,HPL,HPL Electric & Power Limited,EQ,540136,Industrials,Industrial Products,Capital Goods,Industrial Manufacturing,Industrial Products,CLASSIFIED,,,,0
@@ -2473,6 +2476,7 @@ INE516A01017,UFLEX,UFLEX Limited,EQ,500148,Industrials,Packaging,Capital Goods,I
 INE527H01019,UFO,UFO Moviez India Limited,EQ,539141,Consumer Discretionary,"Film Production, Distribution & Exhibition","Media, Entertainment & Publication",Entertainment,"Film Production, Distribution & Exhibition",CLASSIFIED,,,,0
 INE071E01023,UGARSUGAR,The Ugar Sugar Works Limited,EQ,530363,Fast Moving Consumer Goods,Sugar,Fast Moving Consumer Goods,Agricultural Food & other Products,Sugar,CLASSIFIED,,,,0
 INE583D01011,UGROCAP,Ugro Capital Limited,EQ,511742,Financial Services,Non Banking Financial Company (NBFC),Financial Services,Finance,Non Banking Financial Company (NBFC),CLASSIFIED,,,,0
+INE2J9C01014,UJINPHARMA,Ujin Pharma Limited,EQ,545081,Commodities,Trading - Chemicals,Chemicals,Chemicals & Petrochemicals,Trading - Chemicals,CLASSIFIED,BSE equityMetaInfo,,2026-12-24T19:10:07Z,1
 INE551W01018,UJJIVANSFB,Ujjivan Small Finance Bank Limited,EQ,542904,Financial Services,Other Bank,Financial Services,Banks,Other Bank,CLASSIFIED,,,,0
 INE481G01011,ULTRACEMCO,UltraTech Cement Limited,EQ,532538,Commodities,Cement & Cement Products,Construction Materials,Cement & Cement Products,Cement & Cement Products,CLASSIFIED,,,,0
 INE405A01021,ULTRAMAR,Ultramarine & Pigments Limited,EQ,506685,Commodities,Dyes And Pigments,Chemicals,Chemicals & Petrochemicals,Dyes And Pigments,CLASSIFIED,,,,0
