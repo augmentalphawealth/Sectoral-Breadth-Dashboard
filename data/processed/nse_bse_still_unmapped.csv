@@ -1,2 +1,1 @@
 symbol,company_name,series,isin,listing_date,sector,industry,basic_industry,classification_status,classification_source,classification_failure_reason,fallback_bse_attempt_count,fallback_bse_last_attempt_utc
-MITTAL,Mittal Life Style Limited,EQ,INE997Y01035,2020-04-29,,,,BSE_RETRY,,SYMBOL: IndexError: tuple index out of range | COMPANY_NAME: IndexError: tuple index out of range,1,2026-12-28T22:54:48Z
