@@ -1,1 +1,4 @@
 symbol,company_name,series,isin,listing_date,sector,industry,basic_industry,classification_status,classification_source,classification_failure_reason,bse_attempt_count,bse_last_attempt_utc,bse_code,fallback_bse_attempted,yahoo_attempted,report_generated_at_utc
+MEHTAHITEC,Mehta Hitech Industries Limited,EQ,INE1FZX01016,2026-12-15,,,,BSE_RETRY,,TimeoutError: Request timed out,1,2026-12-30T19:52:00Z,,,,2026-12-30T19:52:18Z
+SDE,Sagar Defence Engineering Limited,EQ,INE0H1W01021,2026-12-30,,,,BSE_RETRY,,No BSE code found for ISIN,1,2026-12-30T19:52:00Z,,,,2026-12-30T19:52:18Z
+SUPREET,Supreet Chemicals Limited,EQ,INE0LDS01021,2026-12-30,,,,BSE_RETRY,,No BSE code found for ISIN,1,2026-12-30T19:52:00Z,,,,2026-12-30T19:52:18Z
