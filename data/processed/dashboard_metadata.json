@@ -1,9 +1,9 @@
 {
   "basic_industry": {
-    "rows": 375075,
+    "rows": 375451,
     "groups": 188,
     "start_date": "2018-04-02",
-    "latest_date": "2026-12-29",
+    "latest_date": "2026-12-31",
     "file": "dashboard_basic_industry_history.parquet",
     "columns": [
       "basic_industry",
@@ -44,10 +44,10 @@
     ]
   },
   "industry": {
-    "rows": 127863,
+    "rows": 127981,
     "groups": 59,
     "start_date": "2018-04-02",
-    "latest_date": "2026-12-29",
+    "latest_date": "2026-12-31",
     "file": "dashboard_industry_history.parquet",
     "columns": [
       "industry",
@@ -88,10 +88,10 @@
     ]
   },
   "sector": {
-    "rows": 28178,
+    "rows": 28204,
     "groups": 13,
     "start_date": "2018-04-02",
-    "latest_date": "2026-12-29",
+    "latest_date": "2026-12-31",
     "file": "dashboard_sector_history.parquet",
     "columns": [
       "sector",
@@ -131,5 +131,5 @@
       "nh_nl_net"
     ]
   },
-  "generated_at_utc": "2026-12-30T19:55:29Z"
+  "generated_at_utc": "2026-12-31T20:10:53Z"
 }
